@@ -123,6 +123,16 @@ export interface FrameRoute {
    */
   crumb?: string | string[] | CrumbFn;
   /**
+   * Tell the top bar when this route's `crumb` function would answer differently.
+   *
+   * The bar already re-resolves a function crumb whenever the settings store is
+   * written. A crumb that reads anything else, such as a document the plugin loads
+   * itself, gives that source's subscribe here: it is called with a listener and
+   * returns the unsubscribe. The bar subscribes while the route is on the path.
+   * Ignored for a string or array crumb.
+   */
+  crumbSubscribe?: (onChange: () => void) => () => void;
+  /**
    * Number of trailing URL segments this route's single crumb stands for. Default 1.
    *
    * Set it on an entity route whose leading segment is not a route of its own.

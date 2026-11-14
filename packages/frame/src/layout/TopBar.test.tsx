@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import type { IconComponent, NavGroup } from "@picoframe/plugin-sdk";
 import { FrameProvider, type FrameContextValue } from "../context/frame";
@@ -159,6 +159,32 @@ test("a crumb that reads a stored name follows a rename made without leaving the
   fireEvent.click(screen.getByText("rename"));
   expect(screen.getByText("New name")).toBeTruthy();
   expect(screen.queryByText("Old name")).toBeNull();
+});
+
+test("a crumb that reads the app's own store follows it through crumbSubscribe", () => {
+  // A document the app loads itself, outside the settings store, with its own listeners.
+  let name: string | undefined;
+  const listeners = new Set<() => void>();
+  const subscribe = (onChange: () => void) => {
+    listeners.add(onChange);
+    return () => listeners.delete(onChange);
+  };
+  const resolvers: CrumbResolvers = {
+    static: new Map(),
+    patterns: [{ pattern: "/runs/:id", crumb: () => name ?? "Run", subscribe }],
+    routes: ["/runs/:id"],
+    spans: [],
+  };
+  const { unmount } = renderTopBarWith(resolvers, "/runs/1");
+  expect(screen.getByText("Run")).toBeTruthy();
+  // The document finishes loading after the bar first drew.
+  name = "Vigilant fringe";
+  act(() => {
+    for (const listener of listeners) listener();
+  });
+  expect(screen.getByText("Vigilant fringe")).toBeTruthy();
+  unmount();
+  expect(listeners.size).toBe(0);
 });
 
 test("popover menu anchors inside the menu button's positioned wrapper", () => {

@@ -28,7 +28,7 @@ export interface CrumbResolvers {
    */
   static: Map<string, string | string[]>;
   /** Route patterns (possibly with `:params`) and their crumb, in registration order. */
-  patterns: { pattern: string; crumb: string | string[] | CrumbFn }[];
+  patterns: { pattern: string; crumb: string | string[] | CrumbFn; subscribe?: CrumbSubscribe }[];
   /**
    * Full pattern of every contributed route (with or without a `crumb`), so a
    * breadcrumb segment can be tested for navigability. A static label alone does
@@ -51,7 +51,7 @@ export interface CrumbResolvers {
  */
 export function buildCrumbResolvers(plugins: FramePlugin[]): CrumbResolvers {
   const staticMap = new Map<string, string | string[]>();
-  const patterns: { pattern: string; crumb: string | string[] | CrumbFn }[] = [];
+  const patterns: CrumbResolvers["patterns"] = [];
   const routes: string[] = [];
   const spans: { pattern: string; span: number }[] = [];
 
@@ -65,7 +65,7 @@ export function buildCrumbResolvers(plugins: FramePlugin[]): CrumbResolvers {
     for (const r of rs) {
       const full = r.index ? base || "/" : joinPath(base, r.path ?? "");
       routes.push(full);
-      if (r.crumb !== undefined) patterns.push({ pattern: full, crumb: r.crumb });
+      if (r.crumb !== undefined) patterns.push({ pattern: full, crumb: r.crumb, subscribe: r.crumbSubscribe });
       if (r.crumbSpan !== undefined && r.crumbSpan > 1) spans.push({ pattern: full, span: r.crumbSpan });
       if (r.children) walk(r.children, full);
     }
@@ -86,14 +86,14 @@ export function buildCrumbResolvers(plugins: FramePlugin[]): CrumbResolvers {
 function resolveEntry(
   resolvers: CrumbResolvers,
   path: string,
-): { label: string | string[] | undefined; dynamic: boolean } {
+): { label: string | string[] | undefined; dynamic: boolean; subscribe?: CrumbSubscribe } {
   const fromStatic = resolvers.static.get(path);
   if (fromStatic !== undefined) return { label: fromStatic, dynamic: false };
-  for (const { pattern, crumb } of resolvers.patterns) {
+  for (const { pattern, crumb, subscribe } of resolvers.patterns) {
     const match = matchPath({ path: pattern, end: true }, path);
     if (!match) continue;
     if (typeof crumb === "function") {
-      return { label: crumb({ params: match.params, pathname: path }), dynamic: true };
+      return { label: crumb({ params: match.params, pathname: path }), dynamic: true, subscribe };
     }
     return { label: crumb, dynamic: false };
   }
@@ -149,15 +149,19 @@ export interface Crumb {
   to?: string;
 }
 
+/** A route's `crumbSubscribe`: subscribe a listener, get the unsubscribe back. */
+export type CrumbSubscribe = (onChange: () => void) => () => void;
+
 /**
- * The whole breadcrumb trail for a path, plus whether any of it came from a
- * `CrumbFn`. Pure: the same resolvers and path give the same answer, so it can be
- * called on every render and the caller decides what to subscribe to.
+ * The whole breadcrumb trail for a path, whether any of it came from a `CrumbFn`,
+ * and the `crumbSubscribe` of each route on the path whose function crumb has one.
+ * Pure: the same resolvers and path give the same answer, so it can be called on
+ * every render and the caller decides what to subscribe to.
  */
 export function buildCrumbTrail(
   resolvers: CrumbResolvers,
   pathname: string,
-): { crumbs: Crumb[]; dynamic: boolean } {
+): { crumbs: Crumb[]; dynamic: boolean; subscribers: CrumbSubscribe[] } {
   // Cumulative breadcrumbs from the path, honoring static parent labels and per-route
   // `crumb` (string or param-aware function), else title-case. Each crumb carries `to`
   // only when the accumulated path is a real, non-current route, so ancestors you can
@@ -169,6 +173,10 @@ export function buildCrumbTrail(
   // be an index into `crumbs` rather than a count of segments.
   const crumbStart: number[] = [];
   let dynamic = false;
+  const subscribers: CrumbSubscribe[] = [];
+  const watch = (entry: { subscribe?: CrumbSubscribe }) => {
+    if (entry.subscribe && !subscribers.includes(entry.subscribe)) subscribers.push(entry.subscribe);
+  };
   let acc = "";
   segments.forEach((rawSeg, i) => {
     // `pathname` is URL-encoded (spaces -> %20), so decode it. Lookups then match the
@@ -187,6 +195,7 @@ export function buildCrumbTrail(
     const to = !isCurrent && isRoutePath(resolvers, acc) ? acc : undefined;
     const entry = resolveEntry(resolvers, acc);
     if (entry.dynamic) dynamic = true;
+    watch(entry);
     // A label may expand one segment into several crumbs, e.g. settings ancestry. Only
     // the final piece maps to the accumulated path, so only it can link.
     if (Array.isArray(entry.label)) {
@@ -199,9 +208,10 @@ export function buildCrumbTrail(
   if (crumbs.length === 0) {
     const root = resolveEntry(resolvers, "/");
     if (root.dynamic) dynamic = true;
+    watch(root);
     if (typeof root.label === "string") crumbs.push({ label: root.label });
   }
-  return { crumbs, dynamic };
+  return { crumbs, dynamic, subscribers };
 }
 
 /** Fallback breadcrumb label for a path segment: "user-settings" -> "User Settings". */

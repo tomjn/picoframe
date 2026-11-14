@@ -184,3 +184,16 @@ test("decodeSegment turns encoded path segments into readable text", () => {
 test("decodeSegment falls back to the raw segment on malformed encoding", () => {
   expect(decodeSegment("100%")).toBe("100%");
 });
+
+test("a function crumb's crumbSubscribe reaches the trail, and a string crumb's does not", () => {
+  const source = () => () => {};
+  const unused = () => () => {};
+  const r = buildCrumbResolvers([
+    plugin("p", [
+      { path: "runs", lazy: page, crumb: "Runs", crumbSubscribe: unused },
+      { path: "runs/:id", lazy: page, crumb: (c) => `Run ${c.params.id}`, crumbSubscribe: source },
+    ]),
+  ]);
+  expect(buildCrumbTrail(r, "/runs/7").subscribers).toEqual([source]);
+  expect(buildCrumbTrail(r, "/runs").subscribers).toEqual([]);
+});
