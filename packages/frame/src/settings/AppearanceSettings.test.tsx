@@ -92,3 +92,41 @@ test("migrateLegacyAccent leaves a non-legacy accent untouched", () => {
   migrateLegacyAccent();
   expect(localStorage.getItem("picoframe.accent")).toBe('"blue"');
 });
+
+const terminal = { value: "terminal", swatch: "hsl(125 45% 42%)", name: "Terminal" };
+
+function renderWithCustom() {
+  return render(
+    <ThemeProvider customBases={[terminal]} customAccents={[{ ...terminal, name: "Terminal glow" }]}>
+      <LayoutConfigProvider>
+        <AppearanceSettings />
+      </LayoutConfigProvider>
+    </ThemeProvider>,
+  );
+}
+
+test("a base the host adds is offered after the built-in ones and applies when picked", () => {
+  renderWithCustom();
+  const baseGroup = screen.getByRole("radiogroup", { name: "Base color" });
+  const radios = within(baseGroup).getAllByRole("radio");
+  expect(radios.at(-1)?.getAttribute("aria-label")).toBe("Terminal");
+  fireEvent.click(within(baseGroup).getByRole("radio", { name: "Terminal" }));
+  expect(document.documentElement.dataset.base).toBe("terminal");
+  expect(localStorage.getItem("picoframe.base")).toBe('"terminal"');
+});
+
+test("an accent the host adds is offered and applies when picked", () => {
+  renderWithCustom();
+  const accentGroup = screen.getByRole("radiogroup", { name: "Accent color" });
+  fireEvent.click(within(accentGroup).getByRole("radio", { name: "Terminal glow" }));
+  expect(document.documentElement.dataset.accent).toBe("terminal");
+});
+
+test("a saved colour the host no longer offers falls back to the default", () => {
+  localStorage.setItem("picoframe.base", '"terminal"');
+  localStorage.setItem("picoframe.accent", '"terminal"');
+  renderSettings();
+  expect(document.documentElement.dataset.base).toBeUndefined();
+  expect(document.documentElement.dataset.accent).toBeUndefined();
+  expect(screen.getByRole("radio", { name: "Zinc" }).getAttribute("aria-checked")).toBe("true");
+});

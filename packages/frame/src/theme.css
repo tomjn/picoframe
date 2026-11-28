@@ -195,36 +195,20 @@
    a family, so error states read less sharply on this base than on any other. */
 [data-base="crimson"] { --base-hue: 350; --base-sat: 6.5; --base-sat-text: 2; }
 
-/* Phosphor is a green screen terminal. In light mode it is a vivid tier base like
-   the rest. In dark mode it also turns text, borders and the default button green,
-   which no hue and saturation pair can do because the dark ramp keeps text near
-   white. The :where() keeps this block at the specificity of `.dark`, so any accent
-   below still wins the tokens it sets. */
-[data-base="phosphor"] { --base-hue: 125; --base-sat: 6; --base-sat-text: 2; }
-.dark:where([data-base="phosphor"]) {
-  --background: 120 22% 8%;
-  --foreground: 125 85% 80%;
-  --card: 120 22% 10%;
-  --card-foreground: 125 85% 80%;
-  --popover: 120 22% 10%;
-  --popover-foreground: 125 85% 80%;
-  --primary: 125 85% 80%;
-  --primary-foreground: 120 25% 8%;
-  --secondary: 120 20% 15%;
-  --secondary-foreground: 125 85% 80%;
-  --muted: 120 20% 15%;
-  --muted-foreground: 122 30% 58%;
-  --accent: 120 25% 18%;
-  --accent-foreground: 125 85% 80%;
-  --border: 121 23% 42%;
-  --input: 121 23% 50%;
-  --ring: 125 60% 60%;
-  --sidebar: 120 22% 7%;
-  --sidebar-foreground: 125 50% 70%;
-  --sidebar-accent: 120 25% 16%;
-  --sidebar-accent-foreground: 125 85% 80%;
-  --sidebar-border: 121 20% 18%;
-}
+/* A host app can add its own bases and accents through AppFrame's `theme.bases` and
+   `theme.accents`, and ship their CSS in a stylesheet imported after this one. A base
+   that only tints sets --base-hue, --base-sat and --base-sat-text like the blocks
+   above. One that also recolours text in dark mode, which no hue and saturation can
+   do, sets the tokens itself. Its dark block has to leave the accent tokens (--primary,
+   --primary-foreground, --ring, --accent, --sidebar-accent and their foregrounds) to
+   any accent the user picked, so it sets those only under :not([data-accent]):
+
+     [data-base="x"] { --base-hue: 125; --base-sat: 6; --base-sat-text: 2; }
+     .dark[data-base="x"] { --background: ...; --foreground: ...; --border: ...; }
+     .dark[data-base="x"]:not([data-accent]) { --primary: ...; --ring: ...; }
+
+   A host accent follows the [data-accent="…"]:not(.dark) and .dark[data-accent="…"]
+   pattern below. */
 
 /* Accent colour presets — an axis orthogonal to light/dark, applied via a
    `data-accent` attribute on <html> (see ThemeProvider). Each accent redefines
@@ -508,27 +492,6 @@
   --accent-foreground: 330 80% 86%;
   --sidebar-accent: 330 45% 24%;
   --sidebar-accent-foreground: 330 80% 86%;
-}
-
-/* Phosphor pairs with the phosphor base: a pale mint fill with near-black text in
-   dark mode. Light mode needs a darker green so white text clears AA. */
-[data-accent="phosphor"]:not(.dark) {
-  --primary: 130 70% 28%;
-  --primary-foreground: 120 40% 97%;
-  --ring: 130 70% 28%;
-  --accent: 125 60% 90%;
-  --accent-foreground: 130 70% 22%;
-  --sidebar-accent: 125 60% 90%;
-  --sidebar-accent-foreground: 130 70% 22%;
-}
-.dark[data-accent="phosphor"] {
-  --primary: 145 90% 84%;
-  --primary-foreground: 120 25% 8%;
-  --ring: 135 80% 65%;
-  --accent: 120 28% 18%;
-  --accent-foreground: 125 85% 80%;
-  --sidebar-accent: 120 28% 18%;
-  --sidebar-accent-foreground: 125 85% 80%;
 }
 
 /* Animated-hue accents (novelty): instead of a static gradient (which would only paint

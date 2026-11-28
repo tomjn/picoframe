@@ -38,7 +38,6 @@ export const ACCENTS = [
   { value: "indigo", swatch: "hsl(243 75% 59%)" },
   { value: "purple", swatch: "hsl(271 76% 53%)" },
   { value: "pink", swatch: "hsl(330 75% 47%)" },
-  { value: "phosphor", swatch: "hsl(130 70% 28%)" },
   {
     value: "rainbow",
     swatch:
@@ -92,7 +91,6 @@ export const BASES = [
   { value: "emerald", swatch: "hsl(160 45% 40%)" },
   { value: "yellow", swatch: "hsl(50 60% 48%)" },
   { value: "crimson", swatch: "hsl(350 55% 48%)" },
-  { value: "phosphor", swatch: "hsl(125 45% 42%)" },
 ] as const satisfies readonly ThemeOption<string>[];
 
 export type Base = (typeof BASES)[number]["value"];

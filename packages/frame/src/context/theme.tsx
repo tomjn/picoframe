@@ -9,11 +9,22 @@ import {
   useState,
 } from "react";
 import { usePersistentState } from "../lib/usePersistentState";
-import type { Accent, Base } from "./themeConfig";
+import { ACCENTS, type Accent, BASES, type Base } from "./themeConfig";
 
 export type ThemeMode = "light" | "dark" | "system";
 
 export type { Accent, Base } from "./themeConfig";
+
+/**
+ * A base or accent colour the host app adds to the picker. The host ships the CSS for
+ * it, a `[data-base="…"]` or `[data-accent="…"]` block written the way theme.css writes
+ * its own. `name` is shown as the swatch's label, so the host passes it translated.
+ */
+export interface CustomThemeOption {
+  value: string;
+  swatch: string;
+  name: string;
+}
 
 /**
  * One-time migration: the neutral default accent was renamed "zinc" -> "neutral"
@@ -45,10 +56,28 @@ interface ThemeValue {
    * the Appearance panel keeps showing what they chose.
    */
   setAppearanceOverride: (appearance: "light" | "dark" | null) => void;
-  accent: Accent;
-  setAccent: (accent: Accent) => void;
-  base: Base;
-  setBase: (base: Base) => void;
+  /** A built-in accent, or the `value` of one the host added. */
+  accent: string;
+  setAccent: (accent: string) => void;
+  /** A built-in base, or the `value` of one the host added. */
+  base: string;
+  setBase: (base: string) => void;
+  /** The accents the host added, shown after the built-in ones. */
+  customAccents: readonly CustomThemeOption[];
+  /** The bases the host added, shown after the built-in ones. */
+  customBases: readonly CustomThemeOption[];
+}
+
+const NO_OPTIONS: readonly CustomThemeOption[] = [];
+
+/** The stored value if the picker still offers it, otherwise the default. */
+function offered(
+  stored: string,
+  builtIn: readonly { value: string }[],
+  custom: readonly CustomThemeOption[],
+  fallback: string,
+): string {
+  return builtIn.some((o) => o.value === stored) || custom.some((o) => o.value === stored) ? stored : fallback;
 }
 
 const ThemeContext = createContext<ThemeValue | null>(null);
@@ -61,16 +90,24 @@ export function ThemeProvider({
   defaultMode = "system",
   defaultAccent = "neutral",
   defaultBase = "zinc",
+  customAccents = NO_OPTIONS,
+  customBases = NO_OPTIONS,
   children,
 }: {
   defaultMode?: ThemeMode;
-  defaultAccent?: Accent;
-  defaultBase?: Base;
+  defaultAccent?: Accent | (string & {});
+  defaultBase?: Base | (string & {});
+  customAccents?: readonly CustomThemeOption[];
+  customBases?: readonly CustomThemeOption[];
   children: ReactNode;
 }) {
   const [mode, setMode] = usePersistentState<ThemeMode>("picoframe.theme", defaultMode);
-  const [accent, setAccentState] = usePersistentState<Accent>("picoframe.accent", defaultAccent);
-  const [base, setBase] = usePersistentState<Base>("picoframe.base", defaultBase);
+  const [storedAccent, setAccentState] = usePersistentState<string>("picoframe.accent", defaultAccent);
+  const [storedBase, setBase] = usePersistentState<string>("picoframe.base", defaultBase);
+  // A colour the host has since stopped offering would leave nothing selected in the
+  // picker and match no CSS, so it reads as the default until the user picks again.
+  const accent = offered(storedAccent, ACCENTS, customAccents, defaultAccent);
+  const base = offered(storedBase, BASES, customBases, defaultBase);
   // The current route's forced appearance, if any. Deliberately not persisted: it belongs
   // to wherever the user happens to be, not to their preferences.
   const [override, setAppearanceOverride] = useState<"light" | "dark" | null>(null);
@@ -84,7 +121,7 @@ export function ThemeProvider({
   // fires on explicit user changes, never on initial hydration.
   const accentAnimTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const setAccent = useCallback(
-    (next: Accent) => {
+    (next: string) => {
       setAccentState(next);
       if (typeof document === "undefined") return;
       const root = document.documentElement;
@@ -140,7 +177,18 @@ export function ThemeProvider({
 
   return (
     <ThemeContext.Provider
-      value={{ mode, setMode, resolved, setAppearanceOverride, accent, setAccent, base, setBase }}
+      value={{
+        mode,
+        setMode,
+        resolved,
+        setAppearanceOverride,
+        accent,
+        setAccent,
+        base,
+        setBase,
+        customAccents,
+        customBases,
+      }}
     >
       {children}
     </ThemeContext.Provider>

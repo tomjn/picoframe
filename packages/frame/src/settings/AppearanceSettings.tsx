@@ -6,7 +6,7 @@ import {
   useLayoutConfig,
   useLayoutOption,
 } from "../context/layoutConfig";
-import { type ThemeMode, useTheme } from "../context/theme";
+import { type CustomThemeOption, type ThemeMode, useTheme } from "../context/theme";
 import { ACCENTS, BASES, type ThemeOption } from "../context/themeConfig";
 import { cn } from "../lib/cn";
 import { useStrings } from "../strings/strings";
@@ -54,7 +54,7 @@ const OPTIONS: { mode: ThemeMode; Icon: ComponentType<{ size?: number }> }[] = [
 ];
 
 /** A labeled radiogroup of circular colour swatches (used for both base and accent). */
-function SwatchGroup<V extends string>({
+function SwatchGroup({
   label,
   options,
   names,
@@ -62,10 +62,10 @@ function SwatchGroup<V extends string>({
   onSelect,
 }: {
   label: string;
-  options: readonly ThemeOption<V>[];
-  names: Record<V, string>;
-  selected: V;
-  onSelect: (value: V) => void;
+  options: readonly ThemeOption<string>[];
+  names: Readonly<Record<string, string>>;
+  selected: string;
+  onSelect: (value: string) => void;
 }) {
   return (
     <div className="space-y-2">
@@ -95,7 +95,7 @@ function SwatchGroup<V extends string>({
 
 /** Frame-owned Appearance settings: a Light/Dark/System theme control and an accent picker. */
 export function AppearanceSettings() {
-  const { mode, setMode, accent, setAccent, base, setBase } = useTheme();
+  const { mode, setMode, accent, setAccent, base, setBase, customAccents, customBases } = useTheme();
   const layoutConfig = useLayoutConfig();
   const t = useStrings();
   const modeLabels: Record<ThemeMode, string> = { light: t.light, dark: t.dark, system: t.system };
@@ -108,6 +108,10 @@ export function AppearanceSettings() {
     breadcrumbCollapsed: { label: t.layoutBreadcrumbCollapsed, description: t.layoutBreadcrumbCollapsedDescription },
     historyButtons: { label: t.layoutHistoryButtons, description: t.layoutHistoryButtonsDescription },
   };
+  const named = (builtIn: Record<string, string>, custom: readonly CustomThemeOption[]) => ({
+    ...builtIn,
+    ...Object.fromEntries(custom.map((o) => [o.value, o.name])),
+  });
   const anyExposed = LAYOUT_OPTIONS.some((key) => layoutConfig[key].exposed);
   return (
     <div className="space-y-6">
@@ -140,9 +144,21 @@ export function AppearanceSettings() {
         </div>
       </div>
 
-      <SwatchGroup label={t.baseColor} options={BASES} names={t.baseNames} selected={base} onSelect={setBase} />
+      <SwatchGroup
+        label={t.baseColor}
+        options={[...BASES, ...customBases]}
+        names={named(t.baseNames, customBases)}
+        selected={base}
+        onSelect={setBase}
+      />
 
-      <SwatchGroup label={t.accentColor} options={ACCENTS} names={t.accentNames} selected={accent} onSelect={setAccent} />
+      <SwatchGroup
+        label={t.accentColor}
+        options={[...ACCENTS, ...customAccents]}
+        names={named(t.accentNames, customAccents)}
+        selected={accent}
+        onSelect={setAccent}
+      />
 
       {anyExposed && (
         <div className="space-y-3">

@@ -5,7 +5,7 @@ import { HashRouter, type RouteObject, useRoutes } from "react-router";
 import { FrameProvider } from "./context/frame";
 import { type LayoutConfig, LayoutConfigProvider } from "./context/layoutConfig";
 import { type HomeOverride, homePlugin } from "./home";
-import { ThemeProvider, type ThemeMode, type Accent, type Base } from "./context/theme";
+import { type Accent, type Base, type CustomThemeOption, ThemeProvider, type ThemeMode } from "./context/theme";
 import { type DrawerContainer, DrawerProvider } from "./drawer/DrawerProvider";
 import { NavigationStackProvider } from "./history/navigation-stack";
 import { DefaultFallback } from "./layout/DefaultFallback";
@@ -32,7 +32,18 @@ export interface AppFrameProps {
    * redirects to the first sidebar route).
    */
   home?: HomeOverride | false;
-  theme?: { defaultMode?: ThemeMode; defaultAccent?: Accent; defaultBase?: Base };
+  /**
+   * Theme defaults, and colours the app adds to the Appearance picker. A colour in
+   * `bases` or `accents` needs its own CSS block, written the way theme.css writes its
+   * presets. Adding or changing one is then a change to the app alone.
+   */
+  theme?: {
+    defaultMode?: ThemeMode;
+    defaultAccent?: Accent | (string & {});
+    defaultBase?: Base | (string & {});
+    bases?: readonly CustomThemeOption[];
+    accents?: readonly CustomThemeOption[];
+  };
   /**
    * Translate the text the frame draws itself. Every key is optional and falls back to
    * English. The frame ships no translations: build the table from your own translation
@@ -147,6 +158,8 @@ export function AppFrame({
       defaultMode={theme?.defaultMode}
       defaultAccent={theme?.defaultAccent}
       defaultBase={theme?.defaultBase}
+      customBases={theme?.bases}
+      customAccents={theme?.accents}
     >
       <HashRouter>
         {/* Inside the router so it can read the path, inside ThemeProvider so it can

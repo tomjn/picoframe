@@ -54,7 +54,6 @@ export const defaultStrings = {
     indigo: "Indigo",
     purple: "Purple",
     pink: "Pink",
-    phosphor: "Phosphor",
     rainbow: "Rainbow",
     opal: "Opal",
   } satisfies Record<Accent, string>,
@@ -82,7 +81,6 @@ export const defaultStrings = {
     emerald: "Emerald",
     yellow: "Yellow",
     crimson: "Crimson",
-    phosphor: "Phosphor",
   } satisfies Record<Base, string>,
 
   /** Screen reader title and description of a drawer that gives none. */
