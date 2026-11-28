@@ -115,6 +115,7 @@ function cascade(scheme: Scheme, base: string, accent: string): Record<string, s
   const vars = { ...block(":root") };
   if (scheme === "dark") Object.assign(vars, block(".dark"));
   Object.assign(vars, block(`[data-base="${base}"]`));
+  if (scheme === "dark") Object.assign(vars, block(`.dark:where([data-base="${base}"])`));
   if (accent !== "neutral") {
     Object.assign(vars, block(`[data-accent="${accent}"]`));
     if (scheme === "light") Object.assign(vars, block(`[data-accent="${accent}"]:not(.dark)`));
