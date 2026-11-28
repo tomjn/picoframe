@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { LayoutConfigProvider, type LayoutConfig } from "../context/layoutConfig";
 import { ThemeProvider, migrateLegacyAccent } from "../context/theme";
 import { AppearanceSettings } from "./AppearanceSettings";
+import { SlotProvider, composeSlots } from "../slots/slots";
 
 afterEach(() => {
   cleanup();
@@ -129,4 +130,19 @@ test("a saved colour the host no longer offers falls back to the default", () =>
   expect(document.documentElement.dataset.base).toBeUndefined();
   expect(document.documentElement.dataset.accent).toBeUndefined();
   expect(screen.getByRole("radio", { name: "Zinc" }).getAttribute("aria-checked")).toBe("true");
+});
+
+test("rows contributed to the settings.appearance slot show below the colour pickers", () => {
+  render(
+    <SlotProvider slots={composeSlots([{ slot: "settings.appearance", Component: () => <div>APP ROW</div> }])}>
+      <ThemeProvider>
+        <LayoutConfigProvider>
+          <AppearanceSettings />
+        </LayoutConfigProvider>
+      </ThemeProvider>
+    </SlotProvider>,
+  );
+  const row = screen.getByText("APP ROW");
+  const accentGroup = screen.getByRole("radiogroup", { name: "Accent color" });
+  expect(accentGroup.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });

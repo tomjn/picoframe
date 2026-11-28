@@ -7,9 +7,17 @@ import { type ResolvedStrings, defaultStrings } from "../strings/defaultStrings"
 import { useStrings } from "../strings/strings";
 import { type SettingsBadge, useSettingsBadge } from "./SettingsBadge";
 
-/** Id of the built-in, frame-owned Appearance (theme) settings section. Declare a section
- *  with this `id` and `useVisible: () => false` from any plugin you pass to `AppFrame` to
- *  hide the theme UI (e.g. when the app forces a fixed theme). */
+/**
+ * Id of the built-in, frame-owned Appearance (theme) settings section. A plugin you pass
+ * to `AppFrame` can declare a section with this `id` to change it, because the app's
+ * plugins are merged before the frame's own and the first to set a field keeps it:
+ *
+ * - `useVisible: () => false` hides the theme UI, for an app that forces a fixed theme.
+ * - `Component` replaces the whole screen. `useTheme()` and `SwatchPicker` give a
+ *   replacement what the built-in one uses.
+ *
+ * To add rows rather than replace it, contribute to the `settings.appearance` slot.
+ */
 export const FRAME_APPEARANCE_SETTINGS_ID = "frame.appearance";
 
 /** Render the footer-link indicator: a dot for `true`, a bubble for a count/node, else nothing. */

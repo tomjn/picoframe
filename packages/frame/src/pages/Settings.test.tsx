@@ -170,3 +170,15 @@ test("an app hides the frame-owned Appearance section end-to-end: absent from tr
   // Appearance is hidden from the tree too (not rendered anywhere).
   expect(screen.queryByText("Appearance")).toBeNull();
 });
+
+test("an app replaces the frame-owned Appearance screen with its own Component", () => {
+  const appPlugin: FramePlugin = {
+    id: "app.appearance",
+    version: "0",
+    routes: [],
+    settings: [{ id: FRAME_APPEARANCE_SETTINGS_ID, title: "Appearance", Component: () => <div>APP APPEARANCE</div> }],
+  };
+  // The app's section is merged first, so settingsPlugin() cannot fill its Component.
+  renderAt(composeSettings([appPlugin, settingsPlugin()]), FRAME_APPEARANCE_SETTINGS_ID);
+  expect(screen.getByText("APP APPEARANCE")).toBeTruthy();
+});

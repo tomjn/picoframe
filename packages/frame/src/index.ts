@@ -69,6 +69,8 @@ export {
   type SettingsStorage,
 } from "./settings/storage";
 export { FRAME_APPEARANCE_SETTINGS_ID } from "./settings/settingsPlugin";
+export { SwatchPicker } from "./settings/AppearanceSettings";
+export { ACCENTS, BASES, type ThemeOption } from "./context/themeConfig";
 export { useSettingsBadge, type SettingsBadge } from "./settings/SettingsBadge";
 
 // Re-export the plugin authoring contract so consumers import from one place.

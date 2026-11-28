@@ -204,6 +204,8 @@ export type SlotId =
   | "command-palette"
   | "home.top"
   | "home.bottom"
+  /** Rows added to the frame's Appearance settings, below the colour pickers. */
+  | "settings.appearance"
   | (string & {});
 
 export interface SlotContribution {

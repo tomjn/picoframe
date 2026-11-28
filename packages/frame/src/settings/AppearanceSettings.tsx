@@ -9,6 +9,7 @@ import {
 import { type CustomThemeOption, type ThemeMode, useTheme } from "../context/theme";
 import { ACCENTS, BASES, type ThemeOption } from "../context/themeConfig";
 import { cn } from "../lib/cn";
+import { Slot } from "../slots/slots";
 import { useStrings } from "../strings/strings";
 
 /** A labeled on/off switch for one exposed layout option; renders nothing when locked. */
@@ -53,8 +54,11 @@ const OPTIONS: { mode: ThemeMode; Icon: ComponentType<{ size?: number }> }[] = [
   { mode: "system", Icon: Monitor },
 ];
 
-/** A labeled radiogroup of circular colour swatches (used for both base and accent). */
-function SwatchGroup({
+/**
+ * A labelled radiogroup of circular colour swatches, as the Appearance screen draws its
+ * base and accent rows. `names` labels each swatch by its `value`.
+ */
+export function SwatchPicker({
   label,
   options,
   names,
@@ -144,7 +148,7 @@ export function AppearanceSettings() {
         </div>
       </div>
 
-      <SwatchGroup
+      <SwatchPicker
         label={t.baseColor}
         options={[...BASES, ...customBases]}
         names={named(t.baseNames, customBases)}
@@ -152,13 +156,15 @@ export function AppearanceSettings() {
         onSelect={setBase}
       />
 
-      <SwatchGroup
+      <SwatchPicker
         label={t.accentColor}
         options={[...ACCENTS, ...customAccents]}
         names={named(t.accentNames, customAccents)}
         selected={accent}
         onSelect={setAccent}
       />
+
+      <Slot id="settings.appearance" />
 
       {anyExposed && (
         <div className="space-y-3">
