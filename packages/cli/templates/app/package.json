@@ -10,9 +10,9 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@picoframe/frame": "^0.13.0",
-    "@picoframe/plugin-sdk": "^0.13.0",
-    "@picoframe/store": "^0.13.0",
+    "@picoframe/frame": "^0.14.0",
+    "@picoframe/plugin-sdk": "^0.14.0",
+    "@picoframe/store": "^0.14.0",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-store": "^2.5.1",
     "react": "^19.3.1",
