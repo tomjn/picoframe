@@ -29,19 +29,19 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
-    "@tauri-apps/plugin-opener": "^2.5.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "radix-ui": "^1.6.7",
-    "sonner": "^2.0.0",
-    "tailwind-merge": "^3.6.0",
-    "lucide-react": "^1.16.0"
+    "lucide-react": "^1.86.0",
+    "radix-ui": "^1.8.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3"
   },
   "peerDependencies": {
     "@picoframe/plugin-sdk": "*",
     "@tauri-apps/api": "^2.11.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router": "^7.18.2"
+    "react-router": "^7.18.2 || ^8.0.0"
   }
 }

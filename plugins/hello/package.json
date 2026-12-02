@@ -27,12 +27,12 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
-    "lucide-react": "^1.16.0"
+    "lucide-react": "^1.86.0"
   },
   "peerDependencies": {
     "@picoframe/plugin-sdk": "*",
     "@tauri-apps/api": "^2.11.0",
     "react": "^19.0.0",
-    "react-router": "^7.18.2"
+    "react-router": "^7.18.2 || ^8.0.0"
   }
 }
