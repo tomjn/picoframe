@@ -361,7 +361,7 @@ fn wait_for_health(
 /// 256 bits of randomness, hex-encoded, for the per-spawn bearer token.
 fn random_token() -> String {
     let mut bytes = [0u8; 32];
-    getrandom::getrandom(&mut bytes).expect("os rng");
+    getrandom::fill(&mut bytes).expect("os rng");
     let mut s = String::with_capacity(64);
     for b in bytes {
         s.push_str(&format!("{b:02x}"));

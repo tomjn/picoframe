@@ -43,7 +43,7 @@ pub fn install<R: Runtime>(app: AppHandle<R>) {
         move || {
             let mut guard = last.lock().expect("mouse-nav debounce mutex");
             let now = Instant::now();
-            let fresh = guard.map_or(true, |t| now.duration_since(t).as_millis() > 200);
+            let fresh = guard.is_none_or(|t| now.duration_since(t).as_millis() > 200);
             if fresh {
                 let _ = app.emit("mouse-nav", payload);
                 *guard = Some(now);
